@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Assistant Pro Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="glow glow1"></div>
+    <div class="glow glow2"></div>
+
+    <aside class="sidebar">
+      <div class="logo">🤖 AI Assistant Pro</div>
+      <nav>
+        <a class="active" href="dashboard.html">Dashboard</a>
+        <a href="conversations.html">Conversations</a>
+        <a href="orders.html">Orders</a>
+        <a href="bookings.html">Bookings</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="#">Settings</a>
+        <a href="#" class="logout-link">Logout</a>
+      </nav>
+      <div class="profile">
+        <small>Signed in as</small>
+        <div class="profile-name" id="profileName">Admin</div>
+        <button id="logoutButton">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header>
+        <div>
+          <p class="eyebrow">AI Automation Command Center</p>
+          <h1>Business intelligence, automated.</h1>
+          <p id="businessName">Your AI assistant is ready.</p>
+        </div>
+        <div class="status-pill">● Live</div>
+      </header>
+
+      <section class="hero-card">
+        <div>
+          <p class="eyebrow">Status</p>
+          <h2>AI assistant is handling inbound conversations with precision.</h2>
+          <p>Monitor leads, orders, and bookings from one premium control center.</p>
+        </div>
+        <div class="hero-badge">Smart SaaS</div>
+      </section>
+
+      <section class="cards">
+        <article class="card">
+          <h3>Messages Today</h3>
+          <h2 id="messagesValue">0</h2>
+          <span>+12% vs yesterday</span>
+        </article>
+        <article class="card">
+          <h3>AI Responses</h3>
+          <h2 id="responsesValue">0</h2>
+          <span>+8% automation lift</span>
+        </article>
+        <article class="card">
+          <h3>Orders</h3>
+          <h2 id="ordersValue">0</h2>
+          <span>New leads converted</span>
+        </article>
+        <article class="card">
+          <h3>Bookings</h3>
+          <h2 id="bookingsValue">0</h2>
+          <span>Appointment pipeline</span>
+        </article>
+      </section>
+
+      <section class="grid-section">
+        <article class="panel">
+          <h2>Recent activity</h2>
+          <div class="activity-item">✨ AI replied to incoming customer inquiry</div>
+          <div class="activity-item">🛒 New order received and tagged as pending</div>
+          <div class="activity-item">📅 New booking created and routed to the team</div>
+        </article>
+        <article class="panel">
+          <h2>Quick snapshot</h2>
+          <div class="metric-row"><span>Customers</span><strong id="customersValue">0</strong></div>
+          <div class="metric-row"><span>Conversations</span><strong id="conversationsValue">0</strong></div>
+          <div class="metric-row"><span>Automation health</span><strong>98%</strong></div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

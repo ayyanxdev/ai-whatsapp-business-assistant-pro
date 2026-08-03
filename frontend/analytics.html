@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <script src="js/api.js"></script>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="glow glow1"></div>
+    <div class="glow glow2"></div>
+
+    <aside class="sidebar">
+      <div class="logo">🤖 AI Assistant Pro</div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="conversations.html">Conversations</a>
+        <a href="orders.html">Orders</a>
+        <a href="bookings.html">Bookings</a>
+        <a class="active" href="analytics.html">Analytics</a>
+        <a href="#">Settings</a>
+        <a href="#" class="logout-link">Logout</a>
+      </nav>
+      <div class="profile">
+        <small>Signed in as</small>
+        <div class="profile-name">Admin</div>
+        <button onclick="window.location.href='login.html'">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header>
+        <div>
+          <p class="eyebrow">Performance metrics</p>
+          <h1>Analytics</h1>
+        </div>
+        <div class="status-pill">● Growth tuned</div>
+      </header>
+
+      <section class="cards">
+        <article class="card">
+          <h3>AI accuracy</h3>
+          <h2 id="accuracyValue">0%</h2>
+        </article>
+        <article class="card">
+          <h3>Response time</h3>
+          <h2 id="responseTimeValue">0s</h2>
+        </article>
+        <article class="card">
+          <h3>Automation rate</h3>
+          <h2 id="automationValue">0%</h2>
+        </article>
+      </section>
+
+      <section class="panel">
+        <h2>Performance snapshot</h2>
+        <div id="analyticsSummary" class="stack-list"></div>
+      </section>
+    </main>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", async () => {
+        const analytics = await window.getAnalytics();
+        document.getElementById("accuracyValue").textContent = `${analytics.aiPerformance.accuracy}%`;
+        document.getElementById("responseTimeValue").textContent = analytics.aiPerformance.responseTime;
+        document.getElementById("automationValue").textContent = `${analytics.aiPerformance.automationRate}%`;
+        document.getElementById("analyticsSummary").innerHTML = `
+          <div class="activity-item">Resolved conversations: ${analytics.summary.resolvedConversations}</div>
+          <div class="activity-item">Automation wins: ${analytics.summary.automationWins}</div>
+          <div class="activity-item">Sales closed: ${analytics.summary.salesClosed}</div>
+        `;
+      });
+    </script>
+  </body>
+</html>

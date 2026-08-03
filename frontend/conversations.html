@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Conversations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <script src="js/api.js"></script>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="glow glow1"></div>
+    <div class="glow glow2"></div>
+
+    <aside class="sidebar">
+      <div class="logo">🤖 AI Assistant Pro</div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a class="active" href="conversations.html">Conversations</a>
+        <a href="orders.html">Orders</a>
+        <a href="bookings.html">Bookings</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="#">Settings</a>
+        <a href="#" class="logout-link">Logout</a>
+      </nav>
+      <div class="profile">
+        <small>Signed in as</small>
+        <div class="profile-name">Admin</div>
+        <button onclick="window.location.href='login.html'">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header>
+        <div>
+          <p class="eyebrow">WhatsApp AI Inbox</p>
+          <h1>Customer conversations</h1>
+        </div>
+        <div class="status-pill">● Live inbox</div>
+      </header>
+
+      <section class="hero-card compact">
+        <div class="search-box">🔍 Search conversations</div>
+      </section>
+
+      <section class="panel">
+        <h2>Active conversations</h2>
+        <div id="conversationList" class="stack-list"></div>
+      </section>
+    </main>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", async () => {
+        const list = document.getElementById("conversationList");
+        const data = await window.getConversations();
+        if (!data.length) {
+          list.innerHTML = '<div class="activity-item">No conversations yet.</div>';
+          return;
+        }
+        list.innerHTML = data.map((item) => `
+          <div class="activity-item">
+            <strong>${item.customer_name}</strong>
+            <div>${item.customer_phone} · ${item.status}</div>
+            <small>${item.message_count} messages</small>
+          </div>
+        `).join("");
+      });
+    </script>
+  </body>
+</html>

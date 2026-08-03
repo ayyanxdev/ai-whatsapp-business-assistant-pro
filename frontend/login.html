@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Assistant Pro</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    height:100vh;
+    overflow:hidden;
+
+    background:
+    radial-gradient(circle at top left,#0ea5e9 0%,transparent 30%),
+    radial-gradient(circle at bottom right,#9333ea 0%,transparent 35%),
+    #020617;
+
+    font-family:
+    "Segoe UI",
+    sans-serif;
+
+}
+
+
+
+/* ===========================
+   Animated Grid
+=========================== */
+
+
+.grid-bg{
+
+position:absolute;
+inset:0;
+
+background-image:
+linear-gradient(
+rgba(56,189,248,.05) 1px,
+transparent 1px
+),
+
+linear-gradient(
+90deg,
+rgba(56,189,248,.05) 1px,
+transparent 1px
+);
+
+
+background-size:45px 45px;
+
+animation:gridMove 18s linear infinite;
+
+}
+
+
+@keyframes gridMove{
+
+from{
+transform:translateY(0);
+}
+
+to{
+transform:translateY(45px);
+}
+
+}
+
+
+
+/* ===========================
+ Floating Code
+=========================== */
+
+
+.code-bg{
+
+position:absolute;
+inset:0;
+overflow:hidden;
+
+}
+
+
+.code{
+
+position:absolute;
+
+font-family:
+"Courier New",
+monospace;
+
+
+font-size:13px;
+
+color:
+rgba(56,189,248,.25);
+
+
+animation:
+codeFade 8s infinite;
+
+
+}
+
+
+
+.code:nth-child(1){
+
+top:10%;
+left:5%;
+
+}
+
+
+.code:nth-child(2){
+
+top:25%;
+right:5%;
+
+animation-delay:2s;
+
+}
+
+
+
+.code:nth-child(3){
+
+bottom:20%;
+left:10%;
+
+animation-delay:4s;
+
+}
+
+
+
+.code:nth-child(4){
+
+bottom:10%;
+right:10%;
+
+animation-delay:6s;
+
+}
+
+
+
+@keyframes codeFade{
+
+
+0%,100%{
+
+opacity:0;
+
+}
+
+
+30%,70%{
+
+opacity:.5;
+
+}
+
+}
+
+
+
+/* ===========================
+ Glow Effects
+=========================== */
+
+
+.glow{
+
+
+position:absolute;
+
+border-radius:50%;
+
+filter:blur(120px);
+
+opacity:.5;
+
+}
+
+
+
+.blue{
+
+width:500px;
+height:500px;
+
+background:#2563eb;
+
+top:-200px;
+left:-200px;
+
+animation:pulse 5s infinite;
+
+}
+
+
+.purple{
+
+width:450px;
+height:450px;
+
+background:#9333ea;
+
+bottom:-200px;
+right:-150px;
+
+animation:pulse 6s infinite;
+
+}
+
+
+
+@keyframes pulse{
+
+50%{
+
+transform:scale(1.2);
+
+opacity:.8;
+
+}
+
+}
+
+
+
+
+/* ===========================
+ Glass Login Card
+=========================== */
+
+
+.login-card{
+
+
+background:
+
+rgba(15,23,42,.65);
+
+
+backdrop-filter:
+blur(25px);
+
+
+
+border:
+
+1px solid
+rgba(255,255,255,.15);
+
+
+
+box-shadow:
+
+0 0 60px
+rgba(14,165,233,.25);
+
+
+
+}
+
+
+
+
+/* ===========================
+ Logo
+=========================== */
+
+
+.logo{
+
+
+width:75px;
+
+height:75px;
+
+
+border-radius:25px;
+
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+
+font-size:38px;
+
+
+background:
+
+linear-gradient(
+135deg,
+#06b6d4,
+#2563eb,
+#9333ea
+);
+
+
+
+box-shadow:
+
+0 0 40px
+rgba(14,165,233,.7);
+
+
+animation:
+rotateLogo 6s infinite linear;
+
+
+}
+
+
+
+@keyframes rotateLogo{
+
+
+50%{
+
+transform:
+rotate(180deg)
+scale(1.05);
+
+}
+
+
+}
+
+
+
+/* ===========================
+ Text Gradient
+=========================== */
+
+
+.gradient-text{
+
+
+background:
+
+linear-gradient(
+90deg,
+#22d3ee,
+#3b82f6,
+#a855f7
+);
+
+
+-webkit-background-clip:text;
+
+background-clip:text;
+
+color:transparent;
+
+
+}
+
+
+
+
+/* ===========================
+ Inputs
+=========================== */
+
+
+.input-box{
+
+
+width:100%;
+
+
+padding:12px 15px;
+
+
+border-radius:12px;
+
+
+background:
+
+rgba(30,41,59,.7);
+
+
+border:
+
+1px solid
+rgba(56,189,248,.25);
+
+
+color:white;
+
+
+outline:none;
+
+
+transition:.3s;
+
+
+}
+
+
+
+.input-box:focus{
+
+
+border-color:#38bdf8;
+
+
+box-shadow:
+
+0 0 20px
+rgba(56,189,248,.5);
+
+
+}
+
+
+
+/* ===========================
+ Button
+=========================== */
+
+
+.login-btn{
+
+
+width:100%;
+
+
+padding:13px;
+
+
+border-radius:12px;
+
+
+font-weight:700;
+
+
+background:
+
+linear-gradient(
+135deg,
+#06b6d4,
+#2563eb,
+#9333ea
+);
+
+
+
+color:white;
+
+
+transition:.3s;
+
+
+box-shadow:
+
+0 0 30px
+rgba(37,99,235,.5);
+
+
+}
+
+
+
+.login-btn:hover{
+
+
+transform:
+translateY(-3px);
+
+
+box-shadow:
+
+0 0 50px
+rgba(37,99,235,.8);
+
+
+}
+
+
+
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<div class="grid-bg"></div>
+
+
+<div class="glow blue"></div>
+
+<div class="glow purple"></div>
+
+
+
+<div class="code-bg">
+
+
+<div class="code">
+const AI = new Assistant();
+</div>
+
+
+<div class="code">
+await whatsapp.connect();
+</div>
+
+
+<div class="code">
+bookAppointment(user,date);
+</div>
+
+
+<div class="code">
+AI.respond(message);
+</div>
+
+
+</div>
+
+
+
+<!-- MAIN -->
+
+<div class="
+relative
+z-10
+h-screen
+flex
+items-center
+justify-center
+px-4
+">
+
+
+<div class="
+login-card
+w-full
+max-w-sm
+rounded-3xl
+p-8
+text-white
+">
+
+
+<!-- LOGO -->
+
+
+<div class="
+flex
+justify-center
+mb-5
+">
+
+
+<div class="logo">
+
+🤖
+
+</div>
+
+
+</div>
+
+
+
+<h1 class="
+text-center
+text-3xl
+font-black
+gradient-text
+">
+
+
+AI Assistant Pro
+
+
+</h1>
+
+
+
+<p class="
+text-center
+text-gray-300
+text-sm
+mt-2
+">
+
+
+WhatsApp Business Automation
+
+
+</p>
+
+
+<div class="
+h-1
+rounded
+bg-gradient-to-r
+from-cyan-400
+via-blue-500
+to-purple-500
+mt-5
+">
+
+
+</div>
+<!-- LOGIN FORM -->
+
+<form id="loginForm" class="mt-6 space-y-4">
+
+<input
+id="username"
+type="text"
+placeholder="👤 Username"
+class="input-box"
+>
+
+<input
+id="password"
+type="password"
+placeholder="🔐 Password"
+class="input-box"
+>
+
+<div
+id="error"
+style="color:#f87171;font-size:14px;"
+></div>
+
+<button
+type="submit"
+class="login-btn"
+>
+Enter Dashboard 🚀
+</button>
+
+</form>
+
+
+
+<!-- FOOTER -->
+
+
+<div class="
+text-center
+mt-8
+">
+
+
+<p class="
+text-xs
+text-gray-400
+">
+
+
+Powered by
+
+
+<span class="text-cyan-400">
+AI Agents
+</span>
+
+
+•
+
+
+<span class="text-purple-400">
+n8n
+</span>
+
+
+•
+
+
+<span class="text-blue-400">
+WhatsApp API
+</span>
+
+
+</p>
+
+
+
+<p class="
+text-xs
+text-gray-500
+mt-3
+">
+
+
+24/7 Intelligent Business Automation
+
+
+</p>
+
+
+</div>
+
+
+
+</div>
+
+</div>
+
+
+
+<!-- Particle Animation -->
+
+<script>
+
+
+const body =
+document.body;
+
+
+
+function createParticle(){
+
+
+const particle =
+document.createElement("div");
+
+
+
+particle.style.position="absolute";
+
+particle.style.width=
+Math.random()*3+"px";
+
+
+particle.style.height=
+particle.style.width;
+
+
+
+particle.style.background=
+"#38bdf8";
+
+
+
+particle.style.borderRadius=
+"50%";
+
+
+
+particle.style.left=
+Math.random()*100+"%";
+
+
+particle.style.bottom="-10px";
+
+
+
+particle.style.opacity=
+Math.random();
+
+
+
+particle.style.boxShadow=
+"0 0 10px #38bdf8";
+
+
+
+particle.style.animation=
+`particleMove ${8+Math.random()*8}s linear`;
+
+
+
+body.appendChild(particle);
+
+
+
+setTimeout(()=>{
+
+particle.remove();
+
+},16000);
+
+
+
+}
+
+
+
+setInterval(
+createParticle,
+300
+);
+
+
+
+</script>
+
+
+
+<style>
+
+
+@keyframes particleMove{
+
+
+from{
+
+transform:
+translateY(0);
+
+opacity:1;
+
+}
+
+
+to{
+
+
+transform:
+translateY(-110vh);
+
+
+opacity:0;
+
+
+}
+
+
+}
+
+
+</style>
+
+
+
+</body>
+
+</html>

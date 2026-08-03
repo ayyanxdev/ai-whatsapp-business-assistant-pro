@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Orders</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/dashboard.css" />
+    <script src="js/api.js"></script>
+  </head>
+  <body>
+    <div class="grid"></div>
+    <div class="glow glow1"></div>
+    <div class="glow glow2"></div>
+
+    <aside class="sidebar">
+      <div class="logo">🤖 AI Assistant Pro</div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="conversations.html">Conversations</a>
+        <a class="active" href="orders.html">Orders</a>
+        <a href="bookings.html">Bookings</a>
+        <a href="analytics.html">Analytics</a>
+        <a href="#">Settings</a>
+        <a href="#" class="logout-link">Logout</a>
+      </nav>
+      <div class="profile">
+        <small>Signed in as</small>
+        <div class="profile-name">Admin</div>
+        <button onclick="window.location.href='login.html'">Logout</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header>
+        <div>
+          <p class="eyebrow">Sales automation</p>
+          <h1>Orders</h1>
+        </div>
+        <div class="status-pill">● AI processed</div>
+      </header>
+
+      <section class="panel">
+        <h2>Order pipeline</h2>
+        <div id="ordersList" class="stack-list"></div>
+      </section>
+    </main>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", async () => {
+        const list = document.getElementById("ordersList");
+        const data = await window.getOrders();
+        if (!data.length) {
+          list.innerHTML = '<div class="activity-item">No orders yet.</div>';
+          return;
+        }
+        list.innerHTML = data.map((item) => `
+          <div class="activity-item">
+            <strong>${item.customer_name}</strong>
+            <div>${item.items}</div>
+            <small>${item.status} · ${item.created_at}</small>
+          </div>
+        `).join("");
+      });
+    </script>
+  </body>
+</html>
