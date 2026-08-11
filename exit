@@ -1,0 +1,57 @@
+[33mea9695f[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmaster[m[33m)[m Initial checkpoint before frontend authentication improvements
+ .env.example                         |   7 [32m+[m
+ .gitignore                           |  10 [32m+[m
+ .vscode/settings.json                |   3 [32m+[m
+ BACKEND_COMPLETION_REPORT.md         | 122 [32m+++++[m
+ README.md                            |  28 [32m++[m
+ app/__init__.py                      |   0
+ app/ai/__init__.py                   |   0
+ app/ai/groq_client.py                |  75 [32m+++[m
+ app/ai/intent.py                     |  34 [32m++[m
+ app/ai/prompts.py                    |   8 [32m+[m
+ app/ai/schemas.py                    |  45 [32m++[m
+ app/ai/tools.py                      | 113 [32m+++++[m
+ app/api/__init__.py                  |   0
+ app/api/whatsapp.py                  |  79 [32m++++[m
+ app/database/__init__.py             |   0
+ app/database/database.py             |  25 [32m+[m
+ app/database/models.py               | 106 [32m+++++[m
+ app/main.py                          | 178 [32m++++++++[m
+ app/services/__init__.py             |   0
+ app/services/booking_service.py      |  28 [32m++[m
+ app/services/conversation_service.py | 161 [32m+++++++[m
+ app/services/memory_service.py       |  89 [32m++++[m
+ app/services/order_service.py        |  28 [32m++[m
+ app/utils/__init__.py                |   0
+ app/utils/helpers.py                 |  48 [32m++[m
+ app/utils/logger.py                  |  12 [32m+[m
+ config/business_config.py            |  54 [32m+++[m
+ config/settings.py                   |  13 [32m+[m
+ demo/chat_simulator.py               |  24 [32m+[m
+ frontend/analytics.html              |  78 [32m++++[m
+ frontend/bookings.html               |  67 [32m+++[m
+ frontend/conversations.html          |  71 [32m+++[m
+ frontend/css/dashboard.css           | 231 [32m++++++++++[m
+ frontend/css/style.css               |   0
+ frontend/dashboard.html              |  93 [32m++++[m
+ frontend/index.html                  |   0
+ frontend/js/api.js                   |  70 [32m+++[m
+ frontend/js/app.js                   |   0
+ frontend/js/auth.js                  |  35 [32m++[m
+ frontend/js/auth.js.new              |  35 [32m++[m
+ frontend/js/dashboard.js             |  41 [32m++[m
+ frontend/login.html                  | 860 [32m+++++++++++++++++++++++++++++++++++[m
+ frontend/orders.html                 |  67 [32m+++[m
+ pytest.ini                           |   2 [32m+[m
+ requirements.txt                     |   8 [32m+[m
+ run.py                               |   6 [32m+[m
+ structure.txt                        | Bin [31m0[m -> [32m1434396[m bytes
+ tests/__init__.py                    |   0
+ tests/test_ai.py                     |  41 [32m++[m
+ tests/test_auth_endpoints.py         |  27 [32m++[m
+ tests/test_booking.py                |   7 [32m+[m
+ tests/test_business_automation.py    |  80 [32m++++[m
+ tests/test_dashboard_auth.py         |  21 [32m+[m
+ tests/test_whatsapp.py               |  31 [32m++[m
+ tests/test_whatsapp_api.py           |  17 [32m+[m
+ 55 files changed, 3178 insertions(+)

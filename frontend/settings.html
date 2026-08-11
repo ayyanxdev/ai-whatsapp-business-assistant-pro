@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings — AI Assistant Pro</title>
+
+    <!-- Modern Business Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-sidebar: #0f172a;
+            --bg-card: #ffffff;
+            --border-color: #e2e8f0;
+            --border-focus: #2563eb;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --text-heading: #0f172a;
+            --text-body: #334155;
+            --text-muted: #64748b;
+            --radius-lg: 12px;
+            --radius-md: 8px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.05);
+            --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-body);
+            min-height: 100vh;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .settings-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           ENTERPRISE SIDEBAR
+        ========================= */
+
+        .settings-sidebar {
+            width: 260px;
+            flex-shrink: 0;
+            background: var(--bg-sidebar);
+            color: #ffffff;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid #1e293b;
+        }
+
+        .settings-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 8px 32px;
+        }
+
+        .settings-brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .settings-brand-name {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: #ffffff;
+        }
+
+        .settings-brand-subtitle {
+            display: block;
+            margin-top: 2px;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .settings-nav-title {
+            margin: 12px 0 8px;
+            padding: 0 10px;
+            color: #475569;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .settings-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .settings-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            color: #94a3b8;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .settings-nav a i {
+            width: 18px;
+            height: 18px;
+        }
+
+        .settings-nav a:hover {
+            background: #1e293b;
+            color: #ffffff;
+            transform: translateX(3px);
+        }
+
+        .settings-nav a.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        /* =========================
+           MAIN WORKSPACE
+        ========================= */
+
+        .settings-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .settings-topbar {
+            height: 72px;
+            padding: 0 36px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .settings-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-heading);
+            letter-spacing: -0.4px;
+        }
+
+        .settings-subtitle {
+            margin-top: 2px;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .settings-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 12px;
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+        }
+
+        .settings-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #eff6ff;
+            color: var(--primary);
+            border: 1px solid #bfdbfe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .settings-user-name {
+            color: var(--text-heading);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .settings-content {
+            max-width: 960px;
+            padding: 36px;
+            animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================
+           BUSINESS PANELS
+        ========================= */
+
+        .settings-panel {
+            margin-bottom: 24px;
+            padding: 28px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .settings-panel:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .panel-header-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .panel-icon {
+            color: var(--primary);
+            width: 20px;
+            height: 20px;
+        }
+
+        .panel-title {
+            color: var(--text-heading);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.2px;
+        }
+
+        .panel-description {
+            margin-bottom: 24px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* =========================
+           FORM CONTROLS
+        ========================= */
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            color: var(--text-heading);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 13.5px;
+            color: var(--text-heading);
+            background: #ffffff;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* =========================
+           PROFILE DISPLAY
+        ========================= */
+
+        .profile-box {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .profile-avatar {
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 700;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2);
+        }
+
+        .profile-name {
+            color: var(--text-heading);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .profile-role {
+            margin-top: 2px;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* =========================
+           AUTOMATION SWITCHES
+        ========================= */
+
+        .switch-row {
+            padding: 18px 0;
+            border-top: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .switch-row:first-of-type {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .switch-title {
+            color: var(--text-heading);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .switch-desc {
+            margin-top: 2px;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+            border-radius: 999px;
+            background: #cbd5e1;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .switch::after {
+            content: "";
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+            transition: var(--transition);
+        }
+
+        .switch.on {
+            background: var(--primary);
+        }
+
+        .switch.on::after {
+            transform: translateX(20px);
+        }
+
+        /* =========================
+           BUTTONS & ACTIONS
+        ========================= */
+
+        .settings-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: #ffffff;
+            color: var(--text-body);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            color: var(--text-heading);
+        }
+
+        .btn-primary {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            border-color: var(--primary-hover);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn-danger {
+            border-color: #fecaca;
+            background: #ffffff;
+            color: #dc2626;
+        }
+
+        .btn-danger:hover {
+            background: #fef2f2;
+            border-color: #f87171;
+            color: #dc2626;
+        }
+
+        /* =========================
+           TOAST NOTIFICATION
+        ========================= */
+
+        .settings-toast {
+            position: fixed;
+            right: 28px;
+            bottom: 28px;
+            z-index: 9999;
+            padding: 14px 22px;
+            border-radius: var(--radius-md);
+            background: var(--bg-sidebar);
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 900px) {
+            .settings-sidebar { width: 220px; }
+            .settings-topbar, .settings-content { padding-left: 20px; padding-right: 20px; }
+        }
+
+        @media (max-width: 700px) {
+            .settings-layout { display: block; }
+            .settings-sidebar { width: 100%; padding: 16px; }
+            .settings-nav { display: grid; grid-template-columns: repeat(2, 1fr); }
+            .form-grid { grid-template-columns: 1fr; }
+            .settings-topbar { padding: 16px; height: auto; flex-direction: column; align-items: flex-start; }
+            .settings-user { display: none; }
+            .settings-content { padding: 20px; }
+            .settings-actions { flex-direction: column; }
+            .settings-actions .btn { width: 100%; justify-content: center; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="settings-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="settings-sidebar">
+        <div class="settings-brand">
+            <div class="settings-brand-icon">
+                <i data-lucide="bot"></i>
+            </div>
+            <div>
+                <div class="settings-brand-name">Assistant Pro</div>
+                <span class="settings-brand-subtitle">Enterprise Suite</span>
+            </div>
+        </div>
+
+        <div class="settings-nav-title">Workspace</div>
+
+        <nav class="settings-nav">
+            <a href="dashboard.html"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+            <a href="conversations.html"><i data-lucide="message-square"></i> Conversations</a>
+            <a href="orders.html"><i data-lucide="shopping-bag"></i> Orders</a>
+            <a href="bookings.html"><i data-lucide="calendar"></i> Bookings</a>
+            <a href="customers.html"><i data-lucide="users"></i> Customers</a>
+            <a href="analytics.html"><i data-lucide="bar-chart-3"></i> Analytics</a>
+            <a href="settings.html" class="active"><i data-lucide="settings"></i> Settings</a>
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="settings-main">
+
+        <header class="settings-topbar">
+            <div>
+                <div class="settings-title">System Settings</div>
+                <div class="settings-subtitle">Manage organization details, profile attributes, and automation preferences.</div>
+            </div>
+
+            <div class="settings-user">
+                <div class="settings-avatar" id="profileInitials">AD</div>
+                <div class="settings-user-name" id="profileName">ADMIN</div>
+            </div>
+        </header>
+
+        <section class="settings-content">
+
+            <!-- PROFILE PANEL -->
+            <div class="settings-panel">
+                <div class="panel-header-wrap">
+                    <i data-lucide="user" class="panel-icon"></i>
+                    <div class="panel-title">Account Profile</div>
+                </div>
+                <div class="panel-description">Active administrator details and session authorization status.</div>
+
+                <div class="profile-box">
+                    <div class="profile-avatar" id="profileAvatar">AD</div>
+                    <div>
+                        <div class="profile-name" id="accountName">ADMIN</div>
+                        <div class="profile-role">Business Administrator</div>
+                    </div>
+                </div>
+
+                <div class="settings-actions">
+                    <button type="button" class="btn btn-danger" id="logoutButton">
+                        <i data-lucide="log-out" style="width: 16px; height: 16px;"></i> Logout Session
+                    </button>
+                </div>
+            </div>
+
+            <!-- BUSINESS DETAILS PANEL -->
+            <div class="settings-panel">
+                <div class="panel-header-wrap">
+                    <i data-lucide="building" class="panel-icon"></i>
+                    <div class="panel-title">Business Information</div>
+                </div>
+                <div class="panel-description">Manage enterprise identification and contact attributes persisted in database storage.</div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="settingBusinessName">Organization Name</label>
+                        <input type="text" id="settingBusinessName" class="form-input" placeholder="e.g. AI Assistant Pro">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="settingBusinessType">Industry Category</label>
+                        <select id="settingBusinessType" class="form-select">
+                            <option value="restaurant">Hospitality / Restaurant</option>
+                            <option value="salon">Salon & Wellness</option>
+                            <option value="retail">Retail / E-commerce</option>
+                            <option value="service">Professional Services</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label" for="settingPhone">Business Phone</label>
+                        <input type="text" id="settingPhone" class="form-input" placeholder="+1 (555) 000-0000">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="settingEmail">Contact Email</label>
+                        <input type="email" id="settingEmail" class="form-input" placeholder="admin@organization.com">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="settingWhatsapp">WhatsApp Integration Line</label>
+                    <input type="text" id="settingWhatsapp" class="form-input" placeholder="+1 (555) 000-0000">
+                </div>
+            </div>
+
+            <!-- AUTOMATION PANEL -->
+            <div class="settings-panel">
+                <div class="panel-header-wrap">
+                    <i data-lucide="cpu" class="panel-icon"></i>
+                    <div class="panel-title">Automation & Dispatch Rules</div>
+                </div>
+                <div class="panel-description">Configure algorithmic automated customer responses and task delegation boundaries.</div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-title">Automated Customer Response</div>
+                        <div class="switch-desc">Allow AI model to instantly process and respond to inbound inquiries.</div>
+                    </div>
+                    <div class="switch on" data-setting="autoReplies" role="button" tabindex="0" aria-label="Automatic customer replies"></div>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-title">Order Processing Engine</div>
+                        <div class="switch-desc">Enable automated capture, extraction, and structure formatting for incoming order records.</div>
+                    </div>
+                    <div class="switch on" data-setting="orderAutomation" role="button" tabindex="0" aria-label="Order automation"></div>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-title">Appointment Scheduling Pipeline</div>
+                        <div class="switch-desc">Automate slot availability validation and appointment booking calendar sync.</div>
+                    </div>
+                    <div class="switch on" data-setting="bookingAutomation" role="button" tabindex="0" aria-label="Booking automation"></div>
+                </div>
+
+                <div class="switch-row">
+                    <div>
+                        <div class="switch-title">Human Supervisor Handoff</div>
+                        <div class="switch-desc">Flag and re-route out-of-scope or complex inquiries to human support staff.</div>
+                    </div>
+                    <div class="switch on" data-setting="humanHandoff" role="button" tabindex="0" aria-label="Human handoff"></div>
+                </div>
+
+                <div class="settings-actions">
+                    <button type="button" class="btn btn-primary" id="saveSettings">
+                        <i data-lucide="check" style="width: 16px; height: 16px;"></i> Save Preferences
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/settings.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    });
+</script>
+</body>
+
+</html>

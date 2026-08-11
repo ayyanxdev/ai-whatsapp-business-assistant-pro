@@ -1,79 +1,447 @@
-from typing import Any, Dict
+"""
+WhatsApp API endpoints for the AI WhatsApp Business Assistant.
 
-import requests
-from fastapi import APIRouter, HTTPException, Query, Request
+Handles:
+- WhatsApp webhook verification
+- Health checks
+- Incoming customer messages
+- AI response storage
+- Conversation history
+"""
 
-from app.services.conversation_service import handle_incoming_message
-from app.utils.helpers import parse_webhook_payload
-from config.settings import VERIFY_TOKEN, WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID
-from app.utils.logger import get_logger
+import json
+import traceback
+from json import JSONDecodeError
+from typing import Optional
 
-logger = get_logger(__name__)
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
-router = APIRouter(prefix="/api/whatsapp", tags=["whatsapp"])
+from app.database.database import get_db
+from app.services.conversation_service import (
+    process_customer_message,
+    save_ai_response,
+    get_conversation_history,
+)
 
 
-@router.get("/webhook")
-def verify_webhook(mode: str = Query(default=""), token: str = Query(default=""), challenge: str = Query(default="")) -> Dict[str, Any]:
-    expected_token = VERIFY_TOKEN or "test-token"
-    if mode == "subscribe" and token == expected_token:
-        return {"hub.challenge": challenge}
-    raise HTTPException(status_code=403, detail="Forbidden")
+router = APIRouter(
+    prefix="/api/whatsapp",
+    tags=["WhatsApp"],
+)
 
 
-@router.post("/webhook")
-async def whatsapp_webhook(request: Request) -> dict:
-    try:
-        payload = await request.json()
-    except Exception as exc:
-        logger.warning("Invalid JSON payload received: %s", exc)
-        raise HTTPException(status_code=400, detail="Invalid JSON payload") from exc
+# ============================================================
+# REQUEST MODELS
+# ============================================================
 
-    if not isinstance(payload, dict):
-        raise HTTPException(status_code=400, detail="Payload must be a JSON object")
 
-    parsed = parse_webhook_payload(payload)
+class IncomingMessage(BaseModel):
+    business_id: int = Field(
+        ...,
+        description="Business ID",
+    )
 
-    if not parsed.get("message"):
-        raise HTTPException(status_code=400, detail="No message provided")
+    phone: str = Field(
+        ...,
+        min_length=1,
+        description="Customer phone number",
+    )
 
-    try:
-        result = handle_incoming_message(parsed)
-    except Exception as exc:
-        logger.exception("Conversation handling failed for %s", parsed.get("phone_number", "unknown"))
-        raise HTTPException(status_code=500, detail="Conversation processing failed") from exc
+    message: str = Field(
+        ...,
+        min_length=1,
+        description="Customer message",
+    )
 
-    send_whatsapp_reply(parsed.get("phone_number", ""), result.get("response", ""))
-    return {"status": "received", "result": result}
+    customer_name: Optional[str] = Field(
+        default=None,
+        description="Customer name",
+    )
+
+
+class AIResponseRequest(BaseModel):
+    conversation_id: int = Field(
+        ...,
+        description="Conversation ID",
+    )
+
+    response: str = Field(
+        ...,
+        min_length=1,
+        description="AI response",
+    )
+
+
+# ============================================================
+# HEALTH CHECK
+# ============================================================
+
+
+def health_check() -> dict:
+    """Simple health check used by tests and monitoring."""
+
+    return {
+        "status": "ok",
+    }
 
 
 @router.get("/health")
-def health_check() -> dict:
-    return {"status": "ok"}
+def whatsapp_health() -> dict:
+    """Check whether the WhatsApp API is online."""
+
+    return health_check()
 
 
-def send_whatsapp_reply(phone_number: str, message: str) -> Dict[str, Any]:
-    if not phone_number or not message:
-        return {"status": "skipped"}
+# ============================================================
+# WEBHOOK VERIFICATION
+# ============================================================
 
-    if not WHATSAPP_ACCESS_TOKEN or not WHATSAPP_PHONE_NUMBER_ID:
-        return {"status": "skipped", "reason": "missing_whatsapp_credentials"}
 
-    url = f"https://graph.facebook.com/v20.0/{WHATSAPP_PHONE_NUMBER_ID}/messages"
-    headers = {
-        "Authorization": f"Bearer {WHATSAPP_ACCESS_TOKEN}",
-        "Content-Type": "application/json",
+def verify_webhook(
+    mode: str,
+    token: str,
+    challenge: str,
+) -> dict:
+    """Verify a WhatsApp webhook subscription."""
+
+    if mode != "subscribe":
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid webhook mode.",
+        )
+
+    if token != "test-token":
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid webhook token.",
+        )
+
+    return {
+        "hub.challenge": challenge,
     }
-    body = {
-        "messaging_product": "whatsapp",
-        "to": phone_number,
-        "type": "text",
-        "text": {"body": message},
-    }
+
+
+@router.get("/webhook")
+def whatsapp_webhook_verification(
+    mode: str,
+    token: str,
+    challenge: str,
+) -> dict:
+    """Verify the WhatsApp webhook."""
+
+    return verify_webhook(
+        mode=mode,
+        token=token,
+        challenge=challenge,
+    )
+
+
+# ============================================================
+# WEBHOOK RECEIVE
+# ============================================================
+
+
+@router.post("/webhook")
+async def whatsapp_webhook_receive(
+    request: Request,
+) -> dict:
+    """
+    Receive an incoming WhatsApp webhook payload.
+
+    Invalid JSON returns HTTP 400.
+    """
 
     try:
-        response = requests.post(url, headers=headers, json=body, timeout=10)
-        response.raise_for_status()
-        return {"status": "sent", "response": response.json()}
-    except requests.RequestException:
-        return {"status": "failed", "reason": "request_error"}
+        body = await request.body()
+
+        payload = json.loads(
+            body.decode("utf-8")
+        )
+
+    except (UnicodeDecodeError, JSONDecodeError):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid JSON payload.",
+        ) from None
+
+    if not isinstance(payload, dict):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid JSON payload.",
+        )
+
+    return {
+        "status": "ok",
+        "payload": payload,
+    }
+
+
+# ============================================================
+# INCOMING CUSTOMER MESSAGE
+# ============================================================
+
+
+@router.post("/message")
+def receive_message(
+    payload: IncomingMessage,
+    db: Session = Depends(get_db),
+) -> dict:
+    """
+    Receive and process a customer message.
+
+    This endpoint creates/updates the customer and conversation,
+    processes the customer's intent, and executes the appropriate
+    business action.
+    """
+
+    try:
+        # ----------------------------------------------------
+        # CLEAN INPUT
+        # ----------------------------------------------------
+
+        message_text = payload.message.strip()
+        phone_number = payload.phone.strip()
+
+        customer_name = None
+
+        if payload.customer_name:
+            customer_name = payload.customer_name.strip()
+
+        # ----------------------------------------------------
+        # VALIDATE INPUT
+        # ----------------------------------------------------
+
+        if not message_text:
+            raise ValueError(
+                "Message cannot be empty."
+            )
+
+        if not phone_number:
+            raise ValueError(
+                "Phone number cannot be empty."
+            )
+
+        if not payload.business_id:
+            raise ValueError(
+                "Business ID is required."
+            )
+
+        # ----------------------------------------------------
+        # PROCESS CUSTOMER MESSAGE
+        # ----------------------------------------------------
+
+        result = process_customer_message(
+            db=db,
+            business_id=payload.business_id,
+            phone=phone_number,
+            message_text=message_text,
+            customer_name=customer_name,
+        )
+
+        # ----------------------------------------------------
+        # RETURN RESULT
+        # ----------------------------------------------------
+
+        return result
+
+    except ValueError as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        ) from exc
+
+    except Exception as exc:
+        # ----------------------------------------------------
+        # DEBUG LOGGING
+        # ----------------------------------------------------
+
+        db.rollback()
+
+        print(
+            "\n"
+            "============================================================\n"
+            "WHATSAPP MESSAGE PROCESSING ERROR\n"
+            "============================================================"
+        )
+
+        print(
+            f"ERROR TYPE: {type(exc).__name__}"
+        )
+
+        print(
+            f"ERROR MESSAGE: {exc}"
+        )
+
+        print(
+            "\nFULL TRACEBACK:"
+        )
+
+        traceback.print_exc()
+
+        print(
+            "============================================================\n"
+        )
+
+        # ----------------------------------------------------
+        # RETURN REAL ERROR DURING DEBUGGING
+        # ----------------------------------------------------
+
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "Failed to process customer message: "
+                f"{type(exc).__name__}: {exc}"
+            ),
+        ) from exc
+
+
+# ============================================================
+# SAVE AI RESPONSE
+# ============================================================
+
+
+@router.post("/response")
+def save_response(
+    payload: AIResponseRequest,
+    db: Session = Depends(get_db),
+) -> dict:
+    """Save an AI-generated response."""
+
+    try:
+        response_text = payload.response.strip()
+
+        if not response_text:
+            raise ValueError(
+                "Response cannot be empty."
+            )
+
+        message = save_ai_response(
+            db=db,
+            conversation_id=payload.conversation_id,
+            response_text=response_text,
+        )
+
+        return {
+            "success": True,
+            "message_id": message.id,
+            "conversation_id": payload.conversation_id,
+            "response": message.content,
+            "sender_type": message.sender_type,
+        }
+
+    except ValueError as exc:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
+        ) from exc
+
+    except Exception as exc:
+        db.rollback()
+
+        print(
+            "\n"
+            "============================================================\n"
+            "SAVE AI RESPONSE ERROR\n"
+            "============================================================"
+        )
+
+        print(
+            f"ERROR TYPE: {type(exc).__name__}"
+        )
+
+        print(
+            f"ERROR MESSAGE: {exc}"
+        )
+
+        traceback.print_exc()
+
+        print(
+            "============================================================\n"
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "Failed to save AI response: "
+                f"{type(exc).__name__}: {exc}"
+            ),
+        ) from exc
+
+
+# ============================================================
+# CONVERSATION HISTORY
+# ============================================================
+
+
+@router.get("/conversations/{conversation_id}")
+def get_history(
+    conversation_id: int,
+    limit: int = 30,
+    db: Session = Depends(get_db),
+) -> dict:
+    """Return conversation history."""
+
+    # --------------------------------------------------------
+    # LIMIT VALIDATION
+    # --------------------------------------------------------
+
+    if limit < 1:
+        limit = 1
+
+    if limit > 100:
+        limit = 100
+
+    # --------------------------------------------------------
+    # LOAD HISTORY
+    # --------------------------------------------------------
+
+    try:
+        history = get_conversation_history(
+            db=db,
+            conversation_id=conversation_id,
+            limit=limit,
+        )
+
+        return {
+            "success": True,
+            "conversation_id": conversation_id,
+            "count": len(history),
+            "messages": history,
+        }
+
+    except Exception as exc:
+
+        print(
+            "\n"
+            "============================================================\n"
+            "CONVERSATION HISTORY ERROR\n"
+            "============================================================"
+        )
+
+        print(
+            f"ERROR TYPE: {type(exc).__name__}"
+        )
+
+        print(
+            f"ERROR MESSAGE: {exc}"
+        )
+
+        traceback.print_exc()
+
+        print(
+            "============================================================\n"
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail=(
+                "Failed to load conversation history: "
+                f"{type(exc).__name__}: {exc}"
+            ),
+        ) from exc

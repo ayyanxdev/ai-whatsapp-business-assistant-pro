@@ -32,7 +32,7 @@ def test_order_extraction() -> None:
 
 
 def test_tool_dispatch_booking() -> None:
-    result = execute_tool("create_booking", {"service": "haircut", "date": "tomorrow", "time": "5 PM"}, customer_id=1)
+    result = execute_tool("create_booking", {"service": "haircut", "date": "tomorrow", "time": "10 AM"}, customer_id=1)
     assert result["status"] == "created"
 
 

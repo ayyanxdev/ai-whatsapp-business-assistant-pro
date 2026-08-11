@@ -2,858 +2,1026 @@
 <html lang="en">
 
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>AI Assistant Pro</title>
-
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="js/api.js"></script>
-<script src="js/auth.js"></script>
-
-<style>
-
-*{
-    margin:0;
-    padding:0;
-    box-sizing:border-box;
-}
-
-body{
-
-    height:100vh;
-    overflow:hidden;
-
-    background:
-    radial-gradient(circle at top left,#0ea5e9 0%,transparent 30%),
-    radial-gradient(circle at bottom right,#9333ea 0%,transparent 35%),
-    #020617;
-
-    font-family:
-    "Segoe UI",
-    sans-serif;
-
-}
-
-
-
-/* ===========================
-   Animated Grid
-=========================== */
-
-
-.grid-bg{
-
-position:absolute;
-inset:0;
-
-background-image:
-linear-gradient(
-rgba(56,189,248,.05) 1px,
-transparent 1px
-),
-
-linear-gradient(
-90deg,
-rgba(56,189,248,.05) 1px,
-transparent 1px
-);
-
-
-background-size:45px 45px;
-
-animation:gridMove 18s linear infinite;
-
-}
-
-
-@keyframes gridMove{
-
-from{
-transform:translateY(0);
-}
-
-to{
-transform:translateY(45px);
-}
-
-}
-
-
-
-/* ===========================
- Floating Code
-=========================== */
-
-
-.code-bg{
-
-position:absolute;
-inset:0;
-overflow:hidden;
-
-}
-
-
-.code{
-
-position:absolute;
-
-font-family:
-"Courier New",
-monospace;
-
-
-font-size:13px;
-
-color:
-rgba(56,189,248,.25);
-
-
-animation:
-codeFade 8s infinite;
-
-
-}
-
-
-
-.code:nth-child(1){
-
-top:10%;
-left:5%;
-
-}
-
-
-.code:nth-child(2){
-
-top:25%;
-right:5%;
-
-animation-delay:2s;
-
-}
-
-
-
-.code:nth-child(3){
-
-bottom:20%;
-left:10%;
-
-animation-delay:4s;
-
-}
-
-
-
-.code:nth-child(4){
-
-bottom:10%;
-right:10%;
-
-animation-delay:6s;
-
-}
-
-
-
-@keyframes codeFade{
-
-
-0%,100%{
-
-opacity:0;
-
-}
-
-
-30%,70%{
-
-opacity:.5;
-
-}
-
-}
-
-
-
-/* ===========================
- Glow Effects
-=========================== */
-
-
-.glow{
-
-
-position:absolute;
-
-border-radius:50%;
-
-filter:blur(120px);
-
-opacity:.5;
-
-}
-
-
-
-.blue{
-
-width:500px;
-height:500px;
-
-background:#2563eb;
-
-top:-200px;
-left:-200px;
-
-animation:pulse 5s infinite;
-
-}
-
-
-.purple{
-
-width:450px;
-height:450px;
-
-background:#9333ea;
-
-bottom:-200px;
-right:-150px;
-
-animation:pulse 6s infinite;
-
-}
-
-
-
-@keyframes pulse{
-
-50%{
-
-transform:scale(1.2);
-
-opacity:.8;
-
-}
-
-}
-
-
-
-
-/* ===========================
- Glass Login Card
-=========================== */
-
-
-.login-card{
-
-
-background:
-
-rgba(15,23,42,.65);
-
-
-backdrop-filter:
-blur(25px);
-
-
-
-border:
-
-1px solid
-rgba(255,255,255,.15);
-
-
-
-box-shadow:
-
-0 0 60px
-rgba(14,165,233,.25);
-
-
-
-}
-
-
-
-
-/* ===========================
- Logo
-=========================== */
-
-
-.logo{
-
-
-width:75px;
-
-height:75px;
-
-
-border-radius:25px;
-
-
-display:flex;
-
-align-items:center;
-
-justify-content:center;
-
-
-font-size:38px;
-
-
-background:
-
-linear-gradient(
-135deg,
-#06b6d4,
-#2563eb,
-#9333ea
-);
-
-
-
-box-shadow:
-
-0 0 40px
-rgba(14,165,233,.7);
-
-
-animation:
-rotateLogo 6s infinite linear;
-
-
-}
-
-
-
-@keyframes rotateLogo{
-
-
-50%{
-
-transform:
-rotate(180deg)
-scale(1.05);
-
-}
-
-
-}
-
-
-
-/* ===========================
- Text Gradient
-=========================== */
-
-
-.gradient-text{
-
-
-background:
-
-linear-gradient(
-90deg,
-#22d3ee,
-#3b82f6,
-#a855f7
-);
-
-
--webkit-background-clip:text;
-
-background-clip:text;
-
-color:transparent;
-
-
-}
-
-
-
-
-/* ===========================
- Inputs
-=========================== */
-
-
-.input-box{
-
-
-width:100%;
-
-
-padding:12px 15px;
-
-
-border-radius:12px;
-
-
-background:
-
-rgba(30,41,59,.7);
-
-
-border:
-
-1px solid
-rgba(56,189,248,.25);
-
-
-color:white;
-
-
-outline:none;
-
-
-transition:.3s;
-
-
-}
-
-
-
-.input-box:focus{
-
-
-border-color:#38bdf8;
-
-
-box-shadow:
-
-0 0 20px
-rgba(56,189,248,.5);
-
-
-}
-
-
-
-/* ===========================
- Button
-=========================== */
-
-
-.login-btn{
-
-
-width:100%;
-
-
-padding:13px;
-
-
-border-radius:12px;
-
-
-font-weight:700;
-
-
-background:
-
-linear-gradient(
-135deg,
-#06b6d4,
-#2563eb,
-#9333ea
-);
-
-
-
-color:white;
-
-
-transition:.3s;
-
-
-box-shadow:
-
-0 0 30px
-rgba(37,99,235,.5);
-
-
-}
-
-
-
-.login-btn:hover{
-
-
-transform:
-translateY(-3px);
-
-
-box-shadow:
-
-0 0 50px
-rgba(37,99,235,.8);
-
-
-}
-
-
-
-
-</style>
-
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI WhatsApp Assistant — Client Business Portal</title>
+
+    <!-- Google Fonts for Ultra-Premium Enterprise SaaS Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           AI WHATSAPP BUSINESS ASSISTANT PRO - CLIENT PORTAL
+           ========================================================= */
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #030604;
+            --panel: rgba(8, 15, 11, 0.65);
+            --panel-border: rgba(212, 175, 55, 0.15);
+
+            --gold: #d4af37;
+            --gold-light: #fef08a;
+            --gold-dark: #855f0d;
+
+            --green: #10b981;
+            --green-light: #34d399;
+
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --muted-dark: #475569;
+
+            --border: rgba(255, 255, 255, 0.08);
+            --font-title: 'Outfit', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        html,
+        body {
+            width: 100%;
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: var(--font-body);
+            color: var(--text);
+            background: var(--bg);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+
+        /* =========================================================
+           DYNAMIC BACKGROUND & MOUSE SPOTLIGHT
+           ========================================================= */
+
+        .background {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(circle at 10% 10%, rgba(212, 175, 55, 0.07), transparent 40%),
+                radial-gradient(circle at 90% 90%, rgba(16, 185, 129, 0.06), transparent 40%),
+                #030604;
+        }
+
+        .spotlight {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 600px;
+            height: 600px;
+            margin-top: -300px;
+            margin-left: -300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, rgba(16, 185, 129, 0.03) 40%, transparent 70%);
+            pointer-events: none;
+            z-index: 1;
+            transition: transform 0.15s ease-out;
+            will-change: transform;
+        }
+
+        .background::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+            animation: gridMove 30s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(60px); }
+        }
+
+
+        /* =========================================================
+           GLOW ORBS & PARTICLES
+           ========================================================= */
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.4;
+            animation: floatOrb 16s ease-in-out infinite alternate;
+        }
+
+        .orb-1 {
+            width: 550px;
+            height: 550px;
+            top: -200px;
+            left: -150px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.25), transparent 70%);
+        }
+
+        .orb-2 {
+            width: 480px;
+            height: 480px;
+            right: -150px;
+            bottom: -150px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.22), transparent 70%);
+            animation-delay: -6s;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            left: 40%;
+            top: 25%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.12), transparent 70%);
+            animation-delay: -10s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            100% { transform: translate3d(30px, -50px, 0) scale(1.1); }
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: var(--gold-light);
+            opacity: 0;
+            box-shadow: 0 0 10px var(--gold);
+            animation: particleRise 10s linear infinite;
+        }
+
+        .particle:nth-child(1) { left: 15%; animation-delay: 0s; }
+        .particle:nth-child(2) { left: 35%; animation-delay: -3s; }
+        .particle:nth-child(3) { left: 55%; animation-delay: -6s; }
+        .particle:nth-child(4) { left: 75%; animation-delay: -2s; }
+        .particle:nth-child(5) { left: 90%; animation-delay: -8s; }
+
+        @keyframes particleRise {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            20% { opacity: 0.6; }
+            80% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+
+        /* =========================================================
+           MAIN LAYOUT
+           ========================================================= */
+
+        .login-page {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(440px, 0.75fr);
+        }
+
+
+        /* =========================================================
+           LEFT BRAND PANEL
+           ========================================================= */
+
+        .brand-panel {
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 80px clamp(45px, 7vw, 110px);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            background: radial-gradient(circle at 0% 50%, rgba(212, 175, 55, 0.02), transparent 60%);
+        }
+
+        .brand-content {
+            width: 100%;
+            max-width: 640px;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 18px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+            border-radius: 999px;
+            background: rgba(212, 175, 55, 0.06);
+            color: #fef08a;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand-badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green-light);
+            box-shadow: 0 0 12px var(--green-light);
+            animation: livePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.7); }
+        }
+
+        .brand-title {
+            margin-top: 32px;
+            font-family: var(--font-title);
+            font-size: clamp(46px, 5.2vw, 72px);
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .brand-title .highlight {
+            display: inline-block;
+            background: linear-gradient(135deg, #fff 0%, #fef08a 30%, #d4af37 70%, #996515 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: goldFlow 6s linear infinite;
+        }
+
+        @keyframes goldFlow {
+            0% { background-position: 0% center; }
+            50% { background-position: 100% center; }
+            100% { background-position: 0% center; }
+        }
+
+        .brand-description {
+            max-width: 540px;
+            margin-top: 26px;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.75;
+        }
+
+        .brand-description strong {
+            color: #f1f5f9;
+            font-weight: 600;
+        }
+
+
+        /* =========================================================
+           BUSINESS METRICS
+           ========================================================= */
+
+        .business-preview {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            max-width: 600px;
+            margin-top: 48px;
+        }
+
+        .metric {
+            position: relative;
+            padding: 20px 18px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(16px);
+            overflow: hidden;
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .metric::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        .metric:hover {
+            transform: translateY(-6px);
+            border-color: rgba(212, 175, 55, 0.35);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 30px rgba(212, 175, 55, 0.1);
+        }
+
+        .metric:hover::before { opacity: 1; }
+
+        .metric-label {
+            position: relative;
+            z-index: 2;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .metric-value {
+            position: relative;
+            z-index: 2;
+            margin-top: 8px;
+            color: #ffffff;
+            font-family: var(--font-title);
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .metric-change {
+            position: relative;
+            z-index: 2;
+            margin-top: 6px;
+            color: var(--green-light);
+            font-size: 11px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+
+        /* =========================================================
+           DECORATIVE SYSTEM VISUAL
+           ========================================================= */
+
+        .system-visual {
+            position: absolute;
+            right: 8%;
+            bottom: 8%;
+            width: 240px;
+            height: 240px;
+            pointer-events: none;
+        }
+
+        .system-ring {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: rotateRing 25s linear infinite;
+        }
+
+        .system-ring:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            border-color: rgba(212, 175, 55, 0.25);
+            border-style: dashed;
+            animation-duration: 18s;
+        }
+
+        .system-ring:nth-child(2) {
+            width: 150px;
+            height: 150px;
+            border-color: rgba(16, 185, 129, 0.18);
+            animation-direction: reverse;
+            animation-duration: 24s;
+        }
+
+        .system-ring:nth-child(3) {
+            width: 220px;
+            height: 220px;
+            border-color: rgba(212, 175, 55, 0.1);
+            animation-duration: 35s;
+        }
+
+        @keyframes rotateRing {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        .system-core {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 64px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: translate(-50%, -50%);
+            border-radius: 20px;
+            background: linear-gradient(135deg, #fef08a, #d4af37, #855f0d);
+            color: #030604;
+            font-family: var(--font-title);
+            font-size: 22px;
+            font-weight: 900;
+            box-shadow: 0 0 50px rgba(212, 175, 55, 0.4);
+            animation: corePulse 4s ease-in-out infinite;
+        }
+
+        @keyframes corePulse {
+            0%, 100% { box-shadow: 0 0 40px rgba(212, 175, 55, 0.3); transform: translate(-50%, -50%) scale(1); }
+            50% { box-shadow: 0 0 80px rgba(212, 175, 55, 0.6); transform: translate(-50%, -50%) scale(1.05); }
+        }
+
+
+        /* =========================================================
+           LOGIN PANEL
+           ========================================================= */
+
+        .login-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 30px;
+            position: relative;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            padding: 48px 42px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 32px;
+            background: rgba(10, 18, 14, 0.7);
+            box-shadow:
+                0 30px 100px rgba(0, 0, 0, 0.7),
+                0 0 0 1px rgba(212, 175, 55, 0.12) inset,
+                0 1px 0 0 rgba(255, 255, 255, 0.15) inset;
+            backdrop-filter: blur(40px);
+            animation: cardEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .login-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold), var(--green-light), transparent);
+        }
+
+        @keyframes cardEnter {
+            from {
+                opacity: 0;
+                transform: translateY(30px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+
+        /* =========================================================
+           LOGIN HEADER
+           ========================================================= */
+
+        .login-header {
+            margin-bottom: 34px;
+        }
+
+        .login-logo {
+            width: 58px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 18px;
+            background: linear-gradient(135deg, #fef08a 0%, #d4af37 60%, #996515 100%);
+            color: #030604;
+            font-family: var(--font-title);
+            font-size: 22px;
+            font-weight: 900;
+            box-shadow: 0 12px 35px rgba(212, 175, 55, 0.3);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .login-logo:hover {
+            transform: scale(1.08) rotate(-4deg);
+        }
+
+        .login-title {
+            margin-top: 24px;
+            font-family: var(--font-title);
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            color: #ffffff;
+        }
+
+        .login-title .gold {
+            color: var(--gold-light);
+            background: linear-gradient(135deg, #fef08a, #d4af37);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-subtitle {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+
+        /* =========================================================
+           FORM & INPUTS
+           ========================================================= */
+
+        .field {
+            margin-bottom: 22px;
+        }
+
+        .field-label {
+            display: block;
+            margin-bottom: 9px;
+            color: #e2e8f0;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+        }
+
+        .input-wrap {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            pointer-events: none;
+            transition: color 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .input-box {
+            width: 100%;
+            height: 56px;
+            padding: 0 48px 0 52px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            outline: none;
+            background: rgba(3, 6, 4, 0.6);
+            color: #f8fafc;
+            font-family: var(--font-body);
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .input-box::placeholder {
+            color: #475569;
+        }
+
+        .input-box:hover {
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(3, 6, 4, 0.8);
+        }
+
+        .input-box:focus {
+            border-color: var(--gold);
+            background: rgba(3, 6, 4, 0.9);
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.12), 0 0 30px rgba(212, 175, 55, 0.08);
+        }
+
+        .input-wrap:focus-within .input-icon {
+            color: var(--gold-light);
+        }
+
+
+        /* =========================================================
+           PASSWORD TOGGLE
+           ========================================================= */
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            width: 36px;
+            height: 36px;
+            transform: translateY(-50%);
+            border: 0;
+            border-radius: 10px;
+            background: transparent;
+            color: #64748b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .password-toggle:hover {
+            color: var(--gold-light);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+
+        /* =========================================================
+           LOGIN BUTTON
+           ========================================================= */
+
+        .login-btn {
+            position: relative;
+            width: 100%;
+            height: 56px;
+            margin-top: 10px;
+            border: 0;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #fef08a 0%, #d4af37 50%, #b8860b 100%);
+            background-size: 200% 100%;
+            color: #030604;
+            font-family: var(--font-body);
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            overflow: hidden;
+            box-shadow: 0 12px 35px rgba(212, 175, 55, 0.25);
+            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .login-btn::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.75s ease;
+        }
+
+        .login-btn:hover::before {
+            left: 140%;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 45px rgba(212, 175, 55, 0.4);
+            background-position: 100% 0;
+        }
+
+        .login-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .login-btn-inner {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .button-spinner {
+            display: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(3, 6, 4, 0.2);
+            border-top-color: #030604;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        .login-btn.loading .button-spinner {
+            display: inline-block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+
+        /* =========================================================
+           ERROR & MESSAGES
+           ========================================================= */
+
+        #error {
+            min-height: 20px;
+            margin-top: 14px;
+            color: #f87171;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+
+        /* =========================================================
+           SECURITY & FOOTER
+           ========================================================= */
+
+        .security-note {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 24px;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .security-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            color: var(--green-light);
+            background: rgba(16, 185, 129, 0.12);
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        .login-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 22px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            color: #64748b;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .online-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .online-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green-light);
+            box-shadow: 0 0 10px var(--green-light);
+        }
+
+
+        /* =========================================================
+           RESPONSIVE DESIGN
+           ========================================================= */
+
+        @media (max-width: 1050px) {
+            .login-page {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel {
+                display: none;
+            }
+
+            .login-panel {
+                min-height: 100vh;
+                padding: 30px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 36px 24px;
+                border-radius: 26px;
+            }
+
+            .login-title {
+                font-size: 26px;
+            }
+
+            .login-footer {
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
 </head>
 
 
 <body>
 
-
-<div class="grid-bg"></div>
-
-
-<div class="glow blue"></div>
-
-<div class="glow purple"></div>
-
-
-
-<div class="code-bg">
-
-
-<div class="code">
-const AI = new Assistant();
-</div>
-
-
-<div class="code">
-await whatsapp.connect();
-</div>
-
-
-<div class="code">
-bookAppointment(user,date);
-</div>
-
-
-<div class="code">
-AI.respond(message);
-</div>
-
-
-</div>
-
-
-
-<!-- MAIN -->
-
-<div class="
-relative
-z-10
-h-screen
-flex
-items-center
-justify-center
-px-4
-">
-
-
-<div class="
-login-card
-w-full
-max-w-sm
-rounded-3xl
-p-8
-text-white
-">
-
-
-<!-- LOGO -->
-
-
-<div class="
-flex
-justify-center
-mb-5
-">
-
-
-<div class="logo">
-
-🤖
-
-</div>
-
-
-</div>
-
-
-
-<h1 class="
-text-center
-text-3xl
-font-black
-gradient-text
-">
-
-
-AI Assistant Pro
-
-
-</h1>
-
-
-
-<p class="
-text-center
-text-gray-300
-text-sm
-mt-2
-">
-
-
-WhatsApp Business Automation
-
-
-</p>
-
-
-<div class="
-h-1
-rounded
-bg-gradient-to-r
-from-cyan-400
-via-blue-500
-to-purple-500
-mt-5
-">
-
-
-</div>
-<!-- LOGIN FORM -->
-
-<form id="loginForm" class="mt-6 space-y-4">
-
-<input
-id="username"
-type="text"
-placeholder="👤 Username"
-class="input-box"
->
-
-<input
-id="password"
-type="password"
-placeholder="🔐 Password"
-class="input-box"
->
-
-<div
-id="error"
-style="color:#f87171;font-size:14px;"
-></div>
-
-<button
-type="submit"
-class="login-btn"
->
-Enter Dashboard 🚀
-</button>
-
-</form>
-
-
-
-<!-- FOOTER -->
-
-
-<div class="
-text-center
-mt-8
-">
-
-
-<p class="
-text-xs
-text-gray-400
-">
-
-
-Powered by
-
-
-<span class="text-cyan-400">
-AI Agents
-</span>
-
-
-•
-
-
-<span class="text-purple-400">
-n8n
-</span>
-
-
-•
-
-
-<span class="text-blue-400">
-WhatsApp API
-</span>
-
-
-</p>
-
-
-
-<p class="
-text-xs
-text-gray-500
-mt-3
-">
-
-
-24/7 Intelligent Business Automation
-
-
-</p>
-
-
-</div>
-
-
-
-</div>
-
-</div>
-
-
-
-<!-- Particle Animation -->
-
-<script>
-
-
-const body =
-document.body;
-
-
-
-function createParticle(){
-
-
-const particle =
-document.createElement("div");
-
-
-
-particle.style.position="absolute";
-
-particle.style.width=
-Math.random()*3+"px";
-
-
-particle.style.height=
-particle.style.width;
-
-
-
-particle.style.background=
-"#38bdf8";
-
-
-
-particle.style.borderRadius=
-"50%";
-
-
-
-particle.style.left=
-Math.random()*100+"%";
-
-
-particle.style.bottom="-10px";
-
-
-
-particle.style.opacity=
-Math.random();
-
-
-
-particle.style.boxShadow=
-"0 0 10px #38bdf8";
-
-
-
-particle.style.animation=
-`particleMove ${8+Math.random()*8}s linear`;
-
-
-
-body.appendChild(particle);
-
-
-
-setTimeout(()=>{
-
-particle.remove();
-
-},16000);
-
-
-
-}
-
-
-
-setInterval(
-createParticle,
-300
-);
-
-
-
-</script>
-
-
-
-<style>
-
-
-@keyframes particleMove{
-
-
-from{
-
-transform:
-translateY(0);
-
-opacity:1;
-
-}
-
-
-to{
-
-
-transform:
-translateY(-110vh);
-
-
-opacity:0;
-
-
-}
-
-
-}
-
-
-</style>
-
-
+    <!-- Dynamic Mouse Spotlight Track -->
+    <div class="spotlight" id="spotlight" aria-hidden="true"></div>
+
+    <!-- Animated Dynamic Background -->
+    <div class="background" aria-hidden="true">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+
+    <!-- Main SaaS Container -->
+    <div class="login-page">
+
+        <!-- Left Marketing & Feature Panel -->
+        <section class="brand-panel">
+            <div class="brand-content">
+
+                <div class="brand-badge">
+                    <span class="brand-badge-dot"></span>
+                    AI WhatsApp Business Automation
+                </div>
+
+                <h1 class="brand-title">
+                    Track every order.<br>
+                    Streamline <span class="highlight">customer activity.</span>
+                </h1>
+
+                <p class="brand-description">
+                    <strong>AI WhatsApp Assistant Pro</strong> gives restaurant and business owners real-time visibility into customer orders, instant messaging activity, automated bookings, and daily operational growth.
+                </p>
+
+                <!-- Business Metrics Preview -->
+                <div class="business-preview">
+                    <div class="metric">
+                        <div class="metric-label">WhatsApp Orders</div>
+                        <div class="metric-value">Automated</div>
+                        <div class="metric-change">⚡ Instant Processing</div>
+                    </div>
+
+                    <div class="metric">
+                        <div class="metric-label">Customer Activity</div>
+                        <div class="metric-value">Real-Time</div>
+                        <div class="metric-change">📊 Live Tracking</div>
+                    </div>
+
+                    <div class="metric">
+                        <div class="metric-label">Business Operations</div>
+                        <div class="metric-value">24/7 Active</div>
+                        <div class="metric-change">🎯 Seamless Service</div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Animated Decorative System Ring -->
+            <div class="system-visual" aria-hidden="true">
+                <div class="system-ring"></div>
+                <div class="system-ring"></div>
+                <div class="system-ring"></div>
+                <div class="system-core">AI</div>
+            </div>
+        </section>
+
+
+        <!-- Right Portal Login Panel -->
+        <section class="login-panel">
+            <main class="login-card">
+
+                <header class="login-header">
+                    <div class="login-logo">AI</div>
+                    <h2 class="login-title">
+                        Client <span class="gold">dashboard</span>
+                    </h2>
+                    <p class="login-subtitle">
+                        Sign in to monitor your WhatsApp orders, customer interactions, and business activity.
+                    </p>
+                </header>
+
+                <!-- Login Form (Original Backend Unchanged) -->
+                <form id="loginForm" novalidate>
+
+                    <!-- Username Field -->
+                    <div class="field">
+                        <label class="field-label" for="username">Business Username</label>
+                        <div class="input-wrap">
+                            <span class="input-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                    <path d="M20 21C20 17.6863 17.3137 15 14 15H10C6.68629 15 4 17.6863 4 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                    <circle cx="12" cy="7" r="4" stroke="currentColor" stroke-width="1.8"/>
+                                </svg>
+                            </span>
+                            <input id="username" name="username" type="text" class="input-box" placeholder="Enter your business username" autocomplete="username" required autofocus>
+                        </div>
+                    </div>
+
+                    <!-- Password Field -->
+                    <div class="field">
+                        <label class="field-label" for="password">Password</label>
+                        <div class="input-wrap">
+                            <span class="input-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                    <rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.8"/>
+                                    <path d="M8 10V7C8 4.79086 9.79086 3 12 3C14.2091 3 16 4.79086 16 7V10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                </svg>
+                            </span>
+                            <input id="password" name="password" type="password" class="input-box" placeholder="••••••••••••" autocomplete="current-password" required>
+                            
+                            <button type="button" id="passwordToggle" class="password-toggle" aria-label="Show password">
+                                <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                    <path d="M2 12C2 12 5.5 5 12 5C18.5 5 22 12 22 12C22 12 18.5 19 12 19C5.5 19 2 12 2 12Z" stroke="currentColor" stroke-width="1.8"/>
+                                    <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Login Button -->
+                    <button id="loginButton" type="submit" class="login-btn">
+                        <span class="login-btn-inner">
+                            <span class="button-spinner"></span>
+                            <span id="loginButtonText">Access Dashboard</span>
+                            <span id="loginArrow">→</span>
+                        </span>
+                    </button>
+
+                    <p id="error" role="alert" aria-live="polite"></p>
+
+                </form>
+
+                <div class="security-note">
+                    <span class="security-icon">✓</span>
+                    Secure Business Encryption
+                </div>
+
+                <footer class="login-footer">
+                    <span>AI WhatsApp Business Portal</span>
+                    <span class="online-status">
+                        <span class="online-dot"></span>
+                        System Operational
+                    </span>
+                </footer>
+
+            </main>
+        </section>
+
+    </div>
+
+
+    <!-- Original Javascript Backend Logic Preserved -->
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Password Toggle Handler
+            const toggle = document.getElementById("passwordToggle");
+            const password = document.getElementById("password");
+
+            if (toggle && password) {
+                toggle.addEventListener("click", function () {
+                    const showing = password.type === "text";
+                    password.type = showing ? "password" : "text";
+                    toggle.setAttribute("aria-label", showing ? "Show password" : "Hide password");
+                });
+            }
+
+            // Interactive Spotlight Tracking Script
+            const spotlight = document.getElementById("spotlight");
+            window.addEventListener("mousemove", (e) => {
+                if (spotlight) {
+                    spotlight.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+                }
+            });
+        });
+    </script>
 
 </body>
 

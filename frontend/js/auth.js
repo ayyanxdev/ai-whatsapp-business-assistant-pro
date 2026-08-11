@@ -1,35 +1,219 @@
-﻿document.addEventListener("DOMContentLoaded", () => {
-    const form = document.getElementById("loginForm");
-    const usernameInput = document.getElementById("username");
-    const passwordInput = document.getElementById("password");
-    const errorBox = document.getElementById("error");
+﻿// ============================================================
+// AI ASSISTANT PRO
+// AUTHENTICATION
+// ============================================================
 
-    if (!form) {
-        return;
-    }
+(function () {
 
-    form.addEventListener("submit", async function (event) {
-        event.preventDefault();
+    "use strict";
 
-        const username = usernameInput.value.trim();
-        const password = passwordInput.value.trim();
 
-        errorBox.textContent = "";
+    // ========================================================
+    // LOGIN PAGE
+    // ========================================================
 
-        if (!username || !password) {
-            errorBox.textContent = "Please enter both username and password.";
-            return;
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const form =
+                document.getElementById(
+                    "loginForm"
+                );
+
+
+            if (!form) {
+
+                return;
+
+            }
+
+
+            const usernameInput =
+                document.getElementById(
+                    "username"
+                );
+
+
+            const passwordInput =
+                document.getElementById(
+                    "password"
+                );
+
+
+            const errorBox =
+                document.getElementById(
+                    "error"
+                );
+
+
+            const submitButton =
+                form.querySelector(
+                    "button[type='submit']"
+                );
+
+
+            form.addEventListener(
+                "submit",
+                async function (event) {
+
+                    event.preventDefault();
+
+
+                    const username =
+                        usernameInput.value.trim();
+
+
+                    const password =
+                        passwordInput.value.trim();
+
+
+                    errorBox.textContent =
+                        "";
+
+
+                    if (
+                        !username ||
+                        !password
+                    ) {
+
+                        errorBox.textContent =
+                            "Please enter both username and password.";
+
+                        return;
+
+                    }
+
+
+                    const originalText =
+                        submitButton
+                            ? submitButton.textContent
+                            : "";
+
+
+                    if (submitButton) {
+
+                        submitButton.disabled =
+                            true;
+
+                        submitButton.textContent =
+                            "Connecting...";
+
+                    }
+
+
+                    try {
+
+                        const data =
+                            await window.api.login(
+                                username,
+                                password
+                            );
+
+
+                        localStorage.setItem(
+                            "authToken",
+                            data.token
+                        );
+
+
+                        localStorage.setItem(
+                            "user",
+                            JSON.stringify(
+                                data.user
+                            )
+                        );
+
+
+                        window.location.href =
+                            "dashboard.html";
+
+
+                    } catch (error) {
+
+                        console.error(
+                            "Login error:",
+                            error
+                        );
+
+
+                        errorBox.textContent =
+                            error.message ||
+                            "Unable to connect to the backend.";
+
+
+                    } finally {
+
+                        if (submitButton) {
+
+                            submitButton.disabled =
+                                false;
+
+                            submitButton.textContent =
+                                originalText ||
+                                "Enter Dashboard";
+
+                        }
+
+                    }
+
+                }
+            );
+
         }
+    );
 
-        try {
-            const data = await window.login(username, password);
-            localStorage.setItem("user", JSON.stringify(data.user));
-            localStorage.setItem("authToken", data.token);
-            window.location.href = "dashboard.html";
-        } catch (error) {
-            errorBox.textContent = error.message.includes("401") || error.message.includes("Invalid")
-                ? "Invalid username or password."
-                : "Could not connect to the backend. Make sure FastAPI is running on localhost:8000.";
-        }
-    });
-});
+
+    // ========================================================
+    // AUTH GUARD
+    // ========================================================
+
+    window.requireAuth =
+        function () {
+
+            const token =
+                localStorage.getItem(
+                    "authToken"
+                );
+
+
+            if (!token) {
+
+                window.location.href =
+                    "login.html";
+
+                return false;
+
+            }
+
+
+            return true;
+        };
+
+
+    // ========================================================
+    // LOGOUT
+    // ========================================================
+
+    window.logout =
+        function () {
+
+            localStorage.removeItem(
+                "authToken"
+            );
+
+            localStorage.removeItem(
+                "token"
+            );
+
+            localStorage.removeItem(
+                "user"
+            );
+
+
+            window.location.href =
+                "login.html";
+        };
+
+
+})();
